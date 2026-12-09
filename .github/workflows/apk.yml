@@ -1,0 +1,53 @@
+name: Build Obsidian APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar proyecto (acepta el zip o las carpetas sueltas)
+        run: |
+          if [ -f obsidian-apk.zip ]; then
+            unzip -q obsidian-apk.zip -d _src
+            echo "APP=_src/obsidian" >> $GITHUB_ENV
+          else
+            echo "APP=." >> $GITHUB_ENV
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Instalar dependencias
+        working-directory: ${{ env.APP }}
+        run: |
+          npm install
+          cp node_modules/jszip/dist/jszip.min.js www/
+      - name: Crear proyecto Android e icono
+        working-directory: ${{ env.APP }}
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android || echo "Icono por defecto (fallo no crítico)"
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: ${{ env.APP }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Obsidian.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Obsidian-apk
+          path: ${{ env.APP }}/Obsidian.apk
+      - name: Publicar en Releases (descarga directa desde el móvil)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Obsidian (última versión)
+          files: ${{ env.APP }}/Obsidian.apk

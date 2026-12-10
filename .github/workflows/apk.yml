@@ -11,8 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Preparar proyecto (acepta el zip o las carpetas sueltas)
         run: |
-          if [ -f obsidian-apk.zip ]; then
-            unzip -q obsidian-apk.zip -d _src
+          Z=$(ls -1 obsidian*.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$Z" ]; then
+            unzip -q "$Z" -d _src
             echo "APP=_src/obsidian" >> $GITHUB_ENV
           else
             echo "APP=." >> $GITHUB_ENV

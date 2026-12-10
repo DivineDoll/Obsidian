@@ -19,19 +19,21 @@ Modrinth + CurseForge en una sola app Android.
 | ♾️ **Opción "Todos"** | `Versión: Todas` y `Loader: Todos` para explorar sin filtros. |
 | 🔀 **Ambos** | Modo "Ambos": mezcla resultados de Modrinth y CurseForge en una sola lista. |
 | 🧊 **Iconos del modpack** | 12 iconos pixel-art originales (césped, diamante, obsidiana…) o tu propia foto. |
-| 🚀 **Zalith / Mojo** | Botón para guardar `icon.png` (Zalith, sin verificar) y para copiar el icono en base64 (Mojo: el campo `icon` de `launcher_profiles.json` es base64). El `.mrpack` incluye `overrides/icon.png`. |
+| 🚀 **Zalith / Mojo** | Cada exportación incluye sola `icon.png` (también en `overrides/`) e `icon-mojo.txt` (base64 de 128 px para el campo `icon` de `launcher_profiles.json`). Sin botones. |
+| 🔍 **Detalle de cada mod** | Al tocar un mod: descripción, abrir en la web, ver dependencias y lista de archivos para descargar por separado o añadir al modpack. |
+| ⚙️ **Loader en automático** | La versión de Fabric, Quilt, Forge y NeoForge se detecta sola para exportar. |
 | 🔗 **Dependencias automáticas** | Añade las dependencias obligatorias de cada mod (se puede desactivar). |
 | ⇅ **Elige versión exacta** | Cambia la versión de cualquier archivo del pack con un toque. |
 | 📥 **Importar** | `.mrpack` (Modrinth) y `.zip` (CurseForge `manifest.json`). Conserva configs y overrides. |
 | 📤 **Exportar** | `.mrpack` (ligero, con enlaces) o `.zip` (con todos los archivos, carpetas listas para `.minecraft`). |
-| 🖼️ **Imagen 1:1 del modpack** | Sube tu foto (se recorta cuadrada) o elige uno de 12 iconos pixel-art originales. Se guarda como `icon.png`. |
+| 🖼️ **Imagen 1:1** | Sube tu foto (se recorta cuadrada). Si no subes ninguna, se genera un icono morado con la inicial del modpack. |
 | 📚 **Mis modpacks** | Crea, importa, abre y borra varios modpacks; cada uno con su versión, loader e imagen. |
 | 🟣 **Interfaz oscura** | Diseño inspirado en Modrinth, en morado obsidiana. |
 
 ## 📱 Instalar el APK (sin PC)
 
 1. Crea un repositorio nuevo en GitHub.
-2. **Add file → Upload files** y sube `obsidian-v2.zip` (sin descomprimir).
+2. **Add file → Upload files** y sube `obsidian-v3.zip` (sin descomprimir).
 3. **Add file → Create new file**, escribe la ruta `.github/workflows/apk.yml` y pega el contenido del workflow incluido.
 4. Entra a la pestaña **Actions → Build Obsidian APK** y espera ~5 minutos.
 5. Descarga `Obsidian.apk` desde **Releases → Obsidian (última versión)** o desde los *Artifacts* del run.

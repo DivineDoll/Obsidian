@@ -42,13 +42,10 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Obsidian.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Obsidian-apk
-          path: ${{ env.APP }}/Obsidian.apk
       - name: Publicar en Releases (descarga directa desde el móvil)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Obsidian (última versión)
           files: ${{ env.APP }}/Obsidian.apk
+          overwrite_files: true

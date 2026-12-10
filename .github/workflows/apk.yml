@@ -1,51 +1,84 @@
 name: Build Obsidian APK
+
 on:
   push:
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Preparar proyecto (acepta el zip o las carpetas sueltas)
+        shell: bash
         run: |
-          Z=$(ls -1 obsidian*.zip 2>/dev/null | sort -V | tail -1)
+          set -e
+          Z=$(find . -maxdepth 1 -type f -name 'obsidian*.zip' | sort -V | tail -1)
           if [ -n "$Z" ]; then
+            mkdir -p _src
             unzip -q "$Z" -d _src
-            echo "APP=_src/obsidian" >> $GITHUB_ENV
+            if [ -d "_src/obsidian" ]; then
+              echo "APP=_src/obsidian" >> "$GITHUB_ENV"
+            else
+              echo "No se encontró la carpeta obsidian dentro del ZIP"
+              exit 1
+            fi
           else
-            echo "APP=." >> $GITHUB_ENV
+            echo "APP=." >> "$GITHUB_ENV"
           fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - name: Instalar dependencias
         working-directory: ${{ env.APP }}
         run: |
+          set -e
           npm install
           cp node_modules/jszip/dist/jszip.min.js www/
+
       - name: Crear proyecto Android e icono
         working-directory: ${{ env.APP }}
         run: |
+          set -e
           npx cap add android
           npx capacitor-assets generate --android || echo "Icono por defecto (fallo no crítico)"
           npx cap sync android
+
       - name: Compilar APK
         working-directory: ${{ env.APP }}/android
         run: |
+          set -e
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Obsidian.apk
-      - name: Publicar en Releases (descarga directa desde el móvil)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Obsidian (última versión)
-          files: ${{ env.APP }}/Obsidian.apk
-          overwrite_files: true
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          cp "$APK" ../Obsidian.apk
+          echo "APK generado:"
+          ls -lh ../Obsidian.apk
+
+      - name: Crear o actualizar Release y subir APK
+        working-directory: ${{ env.APP }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          test -s Obsidian.apk
+          if gh release view latest >/dev/null 2>&1; then
+            echo "Release 'latest' ya existe; se actualizará su APK."
+          else
+            gh release create latest --title "Obsidian (última versión)" --notes "Descarga la APK de Obsidian para Android."
+          fi
+          gh release upload latest Obsidian.apk --clobber
+          echo "APK publicado correctamente."
+          gh release view latest --json url,assets
